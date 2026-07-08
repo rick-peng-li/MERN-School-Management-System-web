@@ -10,18 +10,18 @@
 
 ### 前端技术栈
 
-- **框架**: React 18
-- **路由**: React Router DOM 6
-- **状态管理**: Redux Toolkit
-- **UI 组件**: Material UI 5
+- **框架**: React 19
+- **路由**: React Router DOM 7
+- **状态管理**: Redux Toolkit 2
+- **UI 组件**: Material UI 9
 - **图表库**: Recharts
 - **HTTP 请求**: Axios
-- **构建工具**: Create React App
+- **构建工具**: Vite 8
 
 ### 后端技术栈
 
 - **框架**: Node.js + Express.js 4
-- **数据库**: MongoDB + Mongoose 7
+- **数据库**: MongoDB + Mongoose 8
 - **密码加密**: bcrypt
 - **跨域处理**: CORS
 - **环境变量**: dotenv
@@ -39,15 +39,20 @@ MERN-School-Management-System-web/
 ├── frontend/                   # 前端代码
 │   ├── public/                 # 静态资源
 │   ├── src/
+│   │   ├── api/                # API 配置
 │   │   ├── assets/             # 图片资源
 │   │   ├── components/         # 通用组件
 │   │   ├── pages/              # 页面组件
 │   │   │   ├── admin/          # 管理员页面
 │   │   │   ├── student/        # 学生页面
 │   │   │   └── teacher/        # 教师页面
-│   │   ├── redux/              # Redux 状态管理
-│   │   ├── App.js              # 应用入口
-│   │   └── index.js            # React 入口
+│   │   ├── router/             # 路由配置
+│   │   ├── store/              # Redux 状态管理
+│   │   │   └── slices/         # 状态切片
+│   │   ├── main.jsx            # React 入口
+│   │   └── index.css           # 全局样式
+│   ├── vite.config.js          # Vite 配置
+│   ├── jsconfig.json           # JS 配置（路径别名）
 │   └── package.json
 ├── .gitignore
 └── README.md
@@ -339,7 +344,7 @@ MERN-School-Management-System-web/
 
 ### 环境要求
 
-- Node.js >= 14.x
+- Node.js >= 18.x
 - MongoDB（本地或 Atlas 云服务）
 
 ### 后端安装
@@ -371,19 +376,25 @@ cd frontend
 npm install
 ```
 
-创建 `.env` 文件：
+创建 `.env` 文件（Vite 环境变量）：
 
 ```env
-REACT_APP_BASE_URL=http://localhost:5000
+VITE_BASE_URL=http://localhost:5000
 ```
 
-启动前端：
+启动前端开发服务器：
 
 ```bash
-npm start
+npm run dev
 ```
 
-前端运行在 `http://localhost:3000`
+前端运行在 `http://localhost:5173`
+
+构建生产版本：
+
+```bash
+npm run build
+```
 
 ### MongoDB 配置
 
@@ -402,7 +413,7 @@ npm start
 
 ### 首次使用
 
-1. 访问 `http://localhost:3000`
+1. 访问 `http://localhost:5173`
 2. 点击 "Admin Register" 注册管理员账号
 3. 使用管理员账号登录
 4. 创建班级、添加课程、添加教师和学生
@@ -421,6 +432,7 @@ npm start
 - 完整的 CRUD 操作支持
 - 数据关联和级联删除
 - 密码加密存储
+- 路径别名配置（`@/`），简化模块引用
 
 ## 许可证
 

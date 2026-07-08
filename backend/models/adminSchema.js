@@ -1,28 +1,24 @@
-const mongoose = require("mongoose")
+import mongoose from 'mongoose';
 
 const adminSchema = new mongoose.Schema({
     name: {
         type: String,
-        required: true,
+        required: true
     },
     email: {
         type: String,
-        unique: true,
         required: true,
+        unique: true
     },
     password: {
         type: String,
-        required: true,
-    },
-    role: {
-        type: String,
-        default: "Admin"
+        required: true
     },
     schoolName: {
         type: String,
-        unique: true,
-        required: true
+        required: true,
+        unique: true
     }
 });
 
-module.exports = mongoose.model("admin", adminSchema)
+export default mongoose.model("Admin", adminSchema);

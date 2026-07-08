@@ -1,24 +1,24 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const complainSchema = new mongoose.Schema({
-    user: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'student',
-        required: true
-    },
-    date: {
-        type: Date,
-        required: true
-    },
-    complaint: {
+    title: {
         type: String,
+        required: true
+    },
+    body: {
+        type: String,
+        required: true
+    },
+    student: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Student",
         required: true
     },
     school: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'admin',
-        required: true,
+        ref: "Admin",
+        required: true
     }
 });
 
-module.exports = mongoose.model("complain", complainSchema);
+export default mongoose.model("Complain", complainSchema);

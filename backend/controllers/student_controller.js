@@ -1,6 +1,6 @@
-const bcrypt = require('bcrypt');
-const Student = require('../models/studentSchema.js');
-const Subject = require('../models/subjectSchema.js');
+import bcrypt from 'bcrypt';
+import Student from '../models/studentSchema.js';
+import Subject from '../models/subjectSchema.js';
 
 const studentRegister = async (req, res) => {
     try {
@@ -10,21 +10,19 @@ const studentRegister = async (req, res) => {
         const existingStudent = await Student.findOne({
             rollNum: req.body.rollNum,
             school: req.body.adminID,
-            sclassName: req.body.sclassName,
+            sclass: req.body.sclass,
         });
 
         if (existingStudent) {
             res.send({ message: 'Roll Number already exists' });
-        }
-        else {
+        } else {
             const student = new Student({
                 ...req.body,
                 school: req.body.adminID,
                 password: hashedPass
             });
 
-            let result = await student.save();
-
+            const result = await student.save();
             result.password = undefined;
             res.send(result);
         }
@@ -39,11 +37,11 @@ const studentLogIn = async (req, res) => {
         if (student) {
             const validated = await bcrypt.compare(req.body.password, student.password);
             if (validated) {
-                student = await student.populate("school", "schoolName")
-                student = await student.populate("sclassName", "sclassName")
+                student = await student.populate("school", "schoolName");
+                student = await student.populate("sclass", "sclassName");
                 student.password = undefined;
                 student.examResult = undefined;
-                student.attendance = undefined;
+                student.subjectAttendance = undefined;
                 res.send(student);
             } else {
                 res.send({ message: "Invalid password" });
@@ -58,11 +56,12 @@ const studentLogIn = async (req, res) => {
 
 const getStudents = async (req, res) => {
     try {
-        let students = await Student.find({ school: req.params.id }).populate("sclassName", "sclassName");
+        const students = await Student.find({ school: req.params.id }).populate("sclass", "sclassName");
         if (students.length > 0) {
-            let modifiedStudents = students.map((student) => {
-                return { ...student._doc, password: undefined };
-            });
+            const modifiedStudents = students.map((student) => ({
+                ...student._doc,
+                password: undefined
+            }));
             res.send(modifiedStudents);
         } else {
             res.send({ message: "No students found" });
@@ -76,75 +75,75 @@ const getStudentDetail = async (req, res) => {
     try {
         let student = await Student.findById(req.params.id)
             .populate("school", "schoolName")
-            .populate("sclassName", "sclassName")
-            .populate("examResult.subName", "subName")
-            .populate("attendance.subName", "subName sessions");
+            .populate("sclass", "sclassName")
+            .populate("examResult.subject", "subName")
+            .populate("subjectAttendance.subName", "subName sessions");
         if (student) {
             student.password = undefined;
             res.send(student);
-        }
-        else {
+        } else {
             res.send({ message: "No student found" });
         }
     } catch (err) {
         res.status(500).json(err);
     }
-}
+};
 
 const deleteStudent = async (req, res) => {
     try {
-        const result = await Student.findByIdAndDelete(req.params.id)
-        res.send(result)
+        const result = await Student.findByIdAndDelete(req.params.id);
+        res.send(result);
     } catch (error) {
-        res.status(500).json(err);
+        res.status(500).json(error);
     }
-}
+};
 
 const deleteStudents = async (req, res) => {
     try {
-        const result = await Student.deleteMany({ school: req.params.id })
+        const result = await Student.deleteMany({ school: req.params.id });
         if (result.deletedCount === 0) {
-            res.send({ message: "No students found to delete" })
+            res.send({ message: "No students found to delete" });
         } else {
-            res.send(result)
+            res.send(result);
         }
     } catch (error) {
-        res.status(500).json(err);
+        res.status(500).json(error);
     }
-}
+};
 
 const deleteStudentsByClass = async (req, res) => {
     try {
-        const result = await Student.deleteMany({ sclassName: req.params.id })
+        const result = await Student.deleteMany({ sclass: req.params.id });
         if (result.deletedCount === 0) {
-            res.send({ message: "No students found to delete" })
+            res.send({ message: "No students found to delete" });
         } else {
-            res.send(result)
+            res.send(result);
         }
     } catch (error) {
-        res.status(500).json(err);
+        res.status(500).json(error);
     }
-}
+};
 
 const updateStudent = async (req, res) => {
     try {
         if (req.body.password) {
-            const salt = await bcrypt.genSalt(10)
-            res.body.password = await bcrypt.hash(res.body.password, salt)
+            const salt = await bcrypt.genSalt(10);
+            req.body.password = await bcrypt.hash(req.body.password, salt);
         }
-        let result = await Student.findByIdAndUpdate(req.params.id,
+        const result = await Student.findByIdAndUpdate(
+            req.params.id,
             { $set: req.body },
-            { new: true })
-
+            { new: true }
+        );
         result.password = undefined;
-        res.send(result)
+        res.send(result);
     } catch (error) {
         res.status(500).json(error);
     }
-}
+};
 
 const updateExamResult = async (req, res) => {
-    const { subName, marksObtained } = req.body;
+    const { subject, marks, totalMarks } = req.body;
 
     try {
         const student = await Student.findById(req.params.id);
@@ -154,13 +153,14 @@ const updateExamResult = async (req, res) => {
         }
 
         const existingResult = student.examResult.find(
-            (result) => result.subName.toString() === subName
+            (result) => result.subject.toString() === subject
         );
 
         if (existingResult) {
-            existingResult.marksObtained = marksObtained;
+            existingResult.marks = marks;
+            existingResult.totalMarks = totalMarks;
         } else {
-            student.examResult.push({ subName, marksObtained });
+            student.examResult.push({ subject, marks, totalMarks });
         }
 
         const result = await student.save();
@@ -182,7 +182,7 @@ const studentAttendance = async (req, res) => {
 
         const subject = await Subject.findById(subName);
 
-        const existingAttendance = student.attendance.find(
+        const existingAttendance = student.subjectAttendance.find(
             (a) =>
                 a.date.toDateString() === new Date(date).toDateString() &&
                 a.subName.toString() === subName
@@ -191,8 +191,7 @@ const studentAttendance = async (req, res) => {
         if (existingAttendance) {
             existingAttendance.status = status;
         } else {
-            // Check if the student has already attended the maximum number of sessions
-            const attendedSessions = student.attendance.filter(
+            const attendedSessions = student.subjectAttendance.filter(
                 (a) => a.subName.toString() === subName
             ).length;
 
@@ -200,7 +199,7 @@ const studentAttendance = async (req, res) => {
                 return res.send({ message: 'Maximum attendance limit reached' });
             }
 
-            student.attendance.push({ date, status, subName });
+            student.subjectAttendance.push({ date, status, subName });
         }
 
         const result = await student.save();
@@ -215,8 +214,8 @@ const clearAllStudentsAttendanceBySubject = async (req, res) => {
 
     try {
         const result = await Student.updateMany(
-            { 'attendance.subName': subName },
-            { $pull: { attendance: { subName } } }
+            { 'subjectAttendance.subName': subName },
+            { $pull: { subjectAttendance: { subName } } }
         );
         return res.send(result);
     } catch (error) {
@@ -225,12 +224,12 @@ const clearAllStudentsAttendanceBySubject = async (req, res) => {
 };
 
 const clearAllStudentsAttendance = async (req, res) => {
-    const schoolId = req.params.id
+    const schoolId = req.params.id;
 
     try {
         const result = await Student.updateMany(
             { school: schoolId },
-            { $set: { attendance: [] } }
+            { $set: { subjectAttendance: [] } }
         );
 
         return res.send(result);
@@ -241,12 +240,12 @@ const clearAllStudentsAttendance = async (req, res) => {
 
 const removeStudentAttendanceBySubject = async (req, res) => {
     const studentId = req.params.id;
-    const subName = req.body.subId
+    const subName = req.body.subId;
 
     try {
         const result = await Student.updateOne(
             { _id: studentId },
-            { $pull: { attendance: { subName: subName } } }
+            { $pull: { subjectAttendance: { subName } } }
         );
 
         return res.send(result);
@@ -254,7 +253,6 @@ const removeStudentAttendanceBySubject = async (req, res) => {
         res.status(500).json(error);
     }
 };
-
 
 const removeStudentAttendance = async (req, res) => {
     const studentId = req.params.id;
@@ -262,7 +260,7 @@ const removeStudentAttendance = async (req, res) => {
     try {
         const result = await Student.updateOne(
             { _id: studentId },
-            { $set: { attendance: [] } }
+            { $set: { subjectAttendance: [] } }
         );
 
         return res.send(result);
@@ -271,8 +269,7 @@ const removeStudentAttendance = async (req, res) => {
     }
 };
 
-
-module.exports = {
+export {
     studentRegister,
     studentLogIn,
     getStudents,
@@ -283,7 +280,6 @@ module.exports = {
     studentAttendance,
     deleteStudentsByClass,
     updateExamResult,
-
     clearAllStudentsAttendanceBySubject,
     clearAllStudentsAttendance,
     removeStudentAttendanceBySubject,

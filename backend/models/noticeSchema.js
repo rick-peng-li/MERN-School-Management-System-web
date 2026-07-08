@@ -1,22 +1,19 @@
-const mongoose = require("mongoose")
+import mongoose from 'mongoose';
 
 const noticeSchema = new mongoose.Schema({
     title: {
         type: String,
         required: true
     },
-    details: {
+    body: {
         type: String,
-        required: true
-    },
-    date: {
-        type: Date,
         required: true
     },
     school: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'admin'
-    },
-}, { timestamps: true });
+        ref: "Admin",
+        required: true
+    }
+});
 
-module.exports = mongoose.model("notice", noticeSchema)
+export default mongoose.model("Notice", noticeSchema);

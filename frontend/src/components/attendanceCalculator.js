@@ -3,9 +3,8 @@ export const calculateSubjectAttendancePercentage = (presentCount, totalSessions
         return 0;
     }
     const percentage = (presentCount / totalSessions) * 100;
-    return percentage.toFixed(2); // Limit to two decimal places
+    return percentage.toFixed(2);
 };
-
 
 export const groupAttendanceBySubject = (subjectAttendance) => {
     const attendanceBySubject = {};
@@ -35,7 +34,7 @@ export const groupAttendanceBySubject = (subjectAttendance) => {
         });
     });
     return attendanceBySubject;
-}
+};
 
 export const calculateOverallAttendancePercentage = (subjectAttendance) => {
     let totalSessionsSum = 0;

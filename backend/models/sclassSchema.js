@@ -1,15 +1,15 @@
-const mongoose = require("mongoose");
+import mongoose from 'mongoose';
 
 const sclassSchema = new mongoose.Schema({
     sclassName: {
         type: String,
-        required: true,
+        required: true
     },
     school: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'admin'
-    },
-}, { timestamps: true });
+        ref: "Admin",
+        required: true
+    }
+});
 
-module.exports = mongoose.model("sclass", sclassSchema);
-
+export default mongoose.model("Sclass", sclassSchema);

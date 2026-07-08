@@ -1,60 +1,56 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const studentSchema = new mongoose.Schema({
     name: {
         type: String,
         required: true
     },
-    rollNum: {
-        type: Number,
-        required: true
+    email: {
+        type: String,
+        required: true,
+        unique: true
     },
     password: {
         type: String,
         required: true
     },
-    sclassName: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'sclass',
+    rollNum: {
+        type: String,
         required: true,
+        unique: true
     },
     school: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'admin',
-        required: true,
+        ref: "Admin",
+        required: true
     },
-    role: {
-        type: String,
-        default: "Student"
+    sclass: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Sclass",
+        required: true
     },
-    examResult: [
-        {
-            subName: {
-                type: mongoose.Schema.Types.ObjectId,
-                ref: 'subject',
-            },
-            marksObtained: {
-                type: Number,
-                default: 0
-            }
-        }
-    ],
-    attendance: [{
+    examResult: [{
+        subject: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Subject"
+        },
+        marks: Number,
+        totalMarks: Number
+    }],
+    subjectAttendance: [{
+        subName: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Subject"
+        },
         date: {
             type: Date,
-            required: true
+            default: Date.now
         },
         status: {
             type: String,
-            enum: ['Present', 'Absent'],
-            required: true
-        },
-        subName: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'subject',
-            required: true
+            enum: ["Present", "Absent"]
         }
     }]
 });
 
-module.exports = mongoose.model("student", studentSchema);
+export default mongoose.model("Student", studentSchema);

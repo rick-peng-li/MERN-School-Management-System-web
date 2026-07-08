@@ -1,31 +1,29 @@
-const mongoose = require("mongoose");
+import mongoose from 'mongoose';
 
 const subjectSchema = new mongoose.Schema({
     subName: {
         type: String,
-        required: true,
-    },
-    subCode: {
-        type: String,
-        required: true,
+        required: true
     },
     sessions: {
-        type: String,
-        required: true,
-    },
-    sclassName: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'sclass',
-        required: true,
+        type: Number,
+        required: true
     },
     school: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'admin'
+        ref: "Admin",
+        required: true
+    },
+    sclass: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Sclass",
+        required: true
     },
     teacher: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'teacher',
+        ref: "Teacher",
+        default: null
     }
-}, { timestamps: true });
+});
 
-module.exports = mongoose.model("subject", subjectSchema);
+export default mongoose.model("Subject", subjectSchema);
